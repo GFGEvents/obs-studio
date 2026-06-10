@@ -479,6 +479,14 @@ static void volmeter_process_magnitude(obs_volmeter_t *volmeter, const struct au
 
 		channel_nr++;
 	}
+
+	/* GFGEvents: clear the magnitude of the channels that have not been
+	 * handled (mirrors volmeter_process_peak). Required now that the meter
+	 * can display more channels (the configured OBS layout) than the source
+	 * provides, so unused channels read silent instead of showing stale data. */
+	for (; channel_nr < MAX_AUDIO_CHANNELS; channel_nr++) {
+		volmeter->magnitude[channel_nr] = 0.0;
+	}
 }
 
 static void volmeter_process_audio_data(obs_volmeter_t *volmeter, const struct audio_data *data)
@@ -819,14 +827,11 @@ void obs_volmeter_set_peak_meter_type(obs_volmeter_t *volmeter, enum obs_peak_me
 
 int obs_volmeter_get_nr_channels(obs_volmeter_t *volmeter)
 {
-	int source_nr_audio_channels;
+	/* GFGEvents: report the channel count configured in OBS audio settings
+	 * (Settings -> Audio -> Channels) rather than clamping the meter to the
+	 * individual source's channel count, so multi-channel layouts are fully
+	 * metered and monitorable. */
 	int obs_nr_audio_channels;
-
-	if (volmeter->source) {
-		source_nr_audio_channels = get_audio_channels(volmeter->source->sample_info.speakers);
-	} else {
-		source_nr_audio_channels = 0;
-	}
 
 	struct obs_audio_info audio_info;
 	if (obs_get_audio_info(&audio_info)) {
@@ -835,7 +840,8 @@ int obs_volmeter_get_nr_channels(obs_volmeter_t *volmeter)
 		obs_nr_audio_channels = 2;
 	}
 
-	return CLAMP(source_nr_audio_channels, 0, obs_nr_audio_channels);
+	UNUSED_PARAMETER(volmeter);
+	return obs_nr_audio_channels;
 }
 
 void obs_volmeter_add_callback(obs_volmeter_t *volmeter, obs_volmeter_updated_t callback, void *param)

@@ -1048,6 +1048,15 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	/* ----------------------------------------------------------------- */
+	/* GFGEvents build customisations:                                   */
+	/*   - Always run in portable mode (config/profiles live next to the */
+	/*     executable, not in the user's roaming AppData).               */
+	/*   - Always disable the built-in updater so OBS never performs      */
+	/*     update checks, shows update popups, or downloads update files. */
+	portable_mode = true;
+	opt_disable_updater = true;
+
 #if ALLOW_PORTABLE_MODE
 	if (!portable_mode) {
 		portable_mode = os_file_exists(BASE_PATH "/portable_mode") ||

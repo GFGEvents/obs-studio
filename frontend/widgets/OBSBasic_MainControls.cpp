@@ -421,6 +421,10 @@ void OBSBasic::on_actionDiscord_triggered()
 void OBSBasic::on_actionShowWhatsNew_triggered()
 {
 #ifdef WHATSNEW_ENABLED
+	/* GFGEvents: never fetch or display "What's New" when the updater is
+	 * disabled — this manual menu entry must not phone home either. */
+	if (App()->IsUpdaterDisabled())
+		return;
 	if (introCheckThread && introCheckThread->isRunning())
 		return;
 	if (!cef)

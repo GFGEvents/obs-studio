@@ -226,7 +226,12 @@ EXPORT void obs_volmeter_detach_source(obs_volmeter_t *volmeter);
 EXPORT void obs_volmeter_set_peak_meter_type(obs_volmeter_t *volmeter, enum obs_peak_meter_type peak_meter_type);
 
 /**
- * @brief Get the number of channels which are configured for this source.
+ * @brief Get the number of channels to display on the volume meter.
+ *
+ * GFGEvents build: returns the channel count configured in OBS audio settings
+ * (Settings -> Audio -> Channels), not the attached source's channel layout, so
+ * the meter always reflects the full configured multi-channel layout.
+ *
  * @param volmeter pointer to the volume meter object
  */
 EXPORT int obs_volmeter_get_nr_channels(obs_volmeter_t *volmeter);
