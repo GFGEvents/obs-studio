@@ -196,6 +196,12 @@ void OBSBasic::TimedCheckForUpdates()
 
 void OBSBasic::CheckForUpdates(bool manualUpdate)
 {
+	/* GFGEvents: the built-in updater is permanently disabled in this build,
+	 * so never run an update check from any entry point (menu, settings,
+	 * etc.). This prevents update popups and downloaded update files. */
+	if (App()->IsUpdaterDisabled())
+		return;
+
 #if _WIN32
 	ui->actionCheckForUpdates->setEnabled(false);
 	ui->actionRepair->setEnabled(false);

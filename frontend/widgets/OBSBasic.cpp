@@ -1331,6 +1331,11 @@ void OBSBasic::OBSInit()
 #if defined(_WIN32)
 		ui->actionRepair->setEnabled(false);
 #endif
+		/* GFGEvents: also grey out "Show What's New" when updates are off. */
+#ifdef WHATSNEW_ENABLED
+		if (ui->actionShowWhatsNew)
+			ui->actionShowWhatsNew->setEnabled(false);
+#endif
 	}
 #endif
 
@@ -1373,7 +1378,9 @@ void OBSBasic::OnFirstLoad()
 
 #ifdef WHATSNEW_ENABLED
 	/* Attempt to load init screen if available */
-	if (cef) {
+	/* GFGEvents: skip the "What's New" fetch/popup when the updater is
+	 * disabled so this build never phones home or shows update popups. */
+	if (cef && !App()->IsUpdaterDisabled()) {
 		WhatsNewInfoThread *wnit = new WhatsNewInfoThread();
 		connect(wnit, &WhatsNewInfoThread::Result, this, &OBSBasic::ReceivedIntroJson, Qt::QueuedConnection);
 
